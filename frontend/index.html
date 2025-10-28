@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gastos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Sistema de Gastos</h1>
+            <div class="space-x-4">
+                <button onclick="showSection('dashboard')" class="px-3 py-2 rounded hover:bg-blue-700">Dashboard</button>
+                <button onclick="showSection('gastos')" class="px-3 py-2 rounded hover:bg-blue-700">Gastos</button>
+                <button onclick="showSection('categorias')" class="px-3 py-2 rounded hover:bg-blue-700">Categorías</button>
+                <button onclick="showSection('deudas')" class="px-3 py-2 rounded hover:bg-blue-700">Deudas Fijas</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+        <!-- Dashboard -->
+        <div id="dashboard" class="section">
+            <h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+            
+            <div class="mb-6 flex gap-4">
+                <select id="filtroMes" class="border p-2 rounded">
+                    <option value="">Todos los meses</option>
+                    <option value="1">Enero</option>
+                    <option value="2">Febrero</option>
+                    <option value="3">Marzo</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Mayo</option>
+                    <option value="6">Junio</option>
+                    <option value="7">Julio</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Septiembre</option>
+                    <option value="10">Octubre</option>
+                    <option value="11">Noviembre</option>
+                    <option value="12">Diciembre</option>
+                </select>
+                <input type="number" id="filtroAño" placeholder="Año" class="border p-2 rounded">
+                <button onclick="cargarReporte()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Filtrar</button>
+                <button onclick="generarReporte()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Generar Reporte</button>
+            </div>
+
+            <div id="reporteContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Reporte se carga aquí -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div id="categoriaContainer" class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-4">Gastos por Categoría</h3>
+                    <div id="gastosPorCategoria"></div>
+                </div>
+                
+                <div id="deudasContainer" class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-4">Deudas Fijas Activas</h3>
+                    <div id="deudasActivas"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gastos -->
+        <div id="gastos" class="section hidden">
+            <h1 class="text-3xl font-bold mb-6">Gestión de Gastos</h1>
+            
+            <div class="bg-white p-6 rounded-lg shadow mb-6">
+                <h2 class="text-xl font-semibold mb-4">Agregar Nuevo Gasto</h2>
+                <form id="formGasto" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <input type="date" id="gastoFecha" class="border p-2 rounded" required>
+                    <input type="number" step="0.01" id="gastoMonto" placeholder="Monto" class="border p-2 rounded" required>
+                    <input type="text" id="gastoDescripcion" placeholder="Descripción" class="border p-2 rounded" required>
+                    <select id="gastoCategoria" class="border p-2 rounded" required>
+                        <option value="">Seleccionar categoría</option>
+                    </select>
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Agregar Gasto</button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Lista de Gastos</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-2 text-left">Fecha</th>
+                                    <th class="px-4 py-2 text-left">Descripción</th>
+                                    <th class="px-4 py-2 text-left">Categoría</th>
+                                    <th class="px-4 py-2 text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaGastos">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorías -->
+        <div id="categorias" class="section hidden">
+            <h1 class="text-3xl font-bold mb-6">Gestión de Categorías</h1>
+            
+            <div class="bg-white p-6 rounded-lg shadow mb-6">
+                <h2 class="text-xl font-semibold mb-4">Agregar Nueva Categoría</h2>
+                <form id="formCategoria" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="categoriaNombre" placeholder="Nombre de la categoría" class="border p-2 rounded" required>
+                    <input type="text" id="categoriaDescripcion" placeholder="Descripción (opcional)" class="border p-2 rounded">
+                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Agregar Categoría</button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Lista de Categorías</h2>
+                    <div id="listaCategorias" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deudas Fijas -->
+        <div id="deudas" class="section hidden">
+            <h1 class="text-3xl font-bold mb-6">Gestión de Deudas Fijas</h1>
+            
+            <div class="bg-white p-6 rounded-lg shadow mb-6">
+                <h2 class="text-xl font-semibold mb-4">Agregar Nueva Deuda Fija</h2>
+                <form id="formDeuda" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="deudaNombre" placeholder="Nombre de la deuda" class="border p-2 rounded" required>
+                    <input type="number" id="deudaMonto" placeholder="Monto" class="border p-2 rounded" required>
+                    <input type="number" min="1" max="31" id="deudaVencimiento" placeholder="Día de vencimiento" class="border p-2 rounded" required>
+                    <button type="submit" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">Agregar Deuda</button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Lista de Deudas Fijas</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-2 text-left">Nombre</th>
+                                    <th class="px-4 py-2 text-right">Monto</th>
+                                    <th class="px-4 py-2 text-center">Día Vencimiento</th>
+                                    <th class="px-4 py-2 text-center">Estado</th>
+                                    <th class="px-4 py-2 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaDeudas">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

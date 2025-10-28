@@ -1,0 +1,11 @@
+{
+  "name": "sistema-gastos",
+  "version": "1.0.0",
+  "description": "Sistema de control de gastos",
+  "scripts": {
+    "dev:backend": "cd backend && npm run start:dev",
+    "dev:frontend": "cd frontend && npm start",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install"
+  },
+  "workspaces": ["backend", "frontend"]
+}
